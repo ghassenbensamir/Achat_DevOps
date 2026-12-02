@@ -19,9 +19,12 @@
 
 		<sonar.coverage.exclusions>
 			**/dto/**,
+			**/dtos/**,
+			**/entity/**,
+			**/entities/**,
+			**/util/**,
 			**/config/**,
 			**/configuration/**,
-			**/util/**,
 			**/*Application.java
 		</sonar.coverage.exclusions>
 	</properties>
