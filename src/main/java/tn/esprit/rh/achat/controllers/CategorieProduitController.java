@@ -1,50 +1,57 @@
 package tn.esprit.rh.achat.controllers;
 
 import io.swagger.annotations.Api;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.rh.achat.entities.CategorieProduit;
+import tn.esprit.rh.achat.dto.ApiDtos.CategorieProduitDto;
+import tn.esprit.rh.achat.dto.DtoMapper;
 import tn.esprit.rh.achat.services.ICategorieProduitService;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @Api(tags = "Gestion des categories Produit")
 @RequestMapping("/categorieProduit")
 public class CategorieProduitController {
 
-
-	ICategorieProduitService categorieProduitService;
+	private final ICategorieProduitService categorieProduitService;
 
 	public CategorieProduitController(ICategorieProduitService categorieProduitService) {
 		this.categorieProduitService = categorieProduitService;
 	}
 
 	@GetMapping("/retrieve-all-categorieProduit")
-	public List<CategorieProduit> getCategorieProduit() {
-
-		return categorieProduitService.retrieveAllCategorieProduits();
+	public List<CategorieProduitDto> getCategorieProduit() {
+		return categorieProduitService.retrieveAllCategorieProduits()
+				.stream()
+				.map(DtoMapper::toDto)
+				.collect(Collectors.toList());
 	}
 
 	@GetMapping("/retrieve-categorieProduit/{categorieProduit-id}")
-	public CategorieProduit retrieveCategorieProduit(@PathVariable("categorieProduit-id") Long categorieProduitId) {
-		return categorieProduitService.retrieveCategorieProduit(categorieProduitId);
+	public CategorieProduitDto retrieveCategorieProduit(
+			@PathVariable("categorieProduit-id") Long categorieProduitId) {
+		return DtoMapper.toDto(
+				categorieProduitService.retrieveCategorieProduit(categorieProduitId));
 	}
 
 	@PostMapping("/add-categorieProduit")
-	public CategorieProduit addCategorieProduit(@RequestBody CategorieProduit cp) {
-
-		return categorieProduitService.addCategorieProduit(cp);
+	public CategorieProduitDto addCategorieProduit(
+			@RequestBody CategorieProduitDto dto) {
+		return DtoMapper.toDto(
+				categorieProduitService.addCategorieProduit(DtoMapper.toEntity(dto)));
 	}
 
 	@DeleteMapping("/remove-categorieProduit/{categorieProduit-id}")
-	public void removeCategorieProduit(@PathVariable("categorieProduit-id") Long categorieProduitId) {
+	public void removeCategorieProduit(
+			@PathVariable("categorieProduit-id") Long categorieProduitId) {
 		categorieProduitService.deleteCategorieProduit(categorieProduitId);
 	}
 
 	@PutMapping("/modify-categorieProduit")
-	public CategorieProduit modifyCategorieProduit(@RequestBody CategorieProduit categorieProduit) {
-		return categorieProduitService.updateCategorieProduit(categorieProduit);
+	public CategorieProduitDto modifyCategorieProduit(
+			@RequestBody CategorieProduitDto dto) {
+		return DtoMapper.toDto(
+				categorieProduitService.updateCategorieProduit(DtoMapper.toEntity(dto)));
 	}
-
 }
