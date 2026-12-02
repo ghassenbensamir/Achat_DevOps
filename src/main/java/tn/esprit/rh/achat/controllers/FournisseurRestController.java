@@ -2,13 +2,13 @@ package tn.esprit.rh.achat.controllers;
 
 import io.swagger.annotations.Api;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.rh.achat.entities.Fournisseur;
+import tn.esprit.rh.achat.dto.ApiDtos.FournisseurDto;
+import tn.esprit.rh.achat.dto.DtoMapper;
 import tn.esprit.rh.achat.services.IFournisseurService;
 
 import java.util.List;
-
+import java.util.stream.Collectors;
 
 @RestController
 @Api(tags = "Gestion des fournisseurss")
@@ -18,47 +18,49 @@ public class FournisseurRestController {
 
 	private final IFournisseurService fournisseurService;
 
-	// http://localhost:8089/SpringMVC/fournisseur/retrieve-all-fournisseurs
 	@GetMapping("/retrieve-all-fournisseurs")
 	@ResponseBody
-	public List<Fournisseur> getFournisseurs() {
-		List<Fournisseur> fournisseurs = fournisseurService.retrieveAllFournisseurs();
-		return fournisseurs;
+	public List<FournisseurDto> getFournisseurs() {
+		return fournisseurService.retrieveAllFournisseurs()
+				.stream()
+				.map(DtoMapper::toDto)
+				.collect(Collectors.toList());
 	}
 
-	// http://localhost:8089/SpringMVC/fournisseur/retrieve-fournisseur/8
 	@GetMapping("/retrieve-fournisseur/{fournisseur-id}")
 	@ResponseBody
-	public Fournisseur retrieveFournisseur(@PathVariable("fournisseur-id") Long fournisseurId) {
-		return fournisseurService.retrieveFournisseur(fournisseurId);
+	public FournisseurDto retrieveFournisseur(
+			@PathVariable("fournisseur-id") Long fournisseurId) {
+		return DtoMapper.toDto(
+				fournisseurService.retrieveFournisseur(fournisseurId));
 	}
 
-	// http://localhost:8089/SpringMVC/fournisseur/add-fournisseur
 	@PostMapping("/add-fournisseur")
 	@ResponseBody
-	public Fournisseur addFournisseur(@RequestBody Fournisseur f) {
-		Fournisseur fournisseur = fournisseurService.addFournisseur(f);
-		return fournisseur;
+	public FournisseurDto addFournisseur(@RequestBody FournisseurDto dto) {
+		return DtoMapper.toDto(
+				fournisseurService.addFournisseur(DtoMapper.toEntity(dto)));
 	}
 
-	// http://localhost:8089/SpringMVC/fournisseur/remove-fournisseur/{fournisseur-id}
 	@DeleteMapping("/remove-fournisseur/{fournisseur-id}")
 	@ResponseBody
-	public void removeFournisseur(@PathVariable("fournisseur-id") Long fournisseurId) {
+	public void removeFournisseur(
+			@PathVariable("fournisseur-id") Long fournisseurId) {
 		fournisseurService.deleteFournisseur(fournisseurId);
 	}
 
-	// http://localhost:8089/SpringMVC/fournisseur/modify-fournisseur
 	@PutMapping("/modify-fournisseur")
 	@ResponseBody
-	public Fournisseur modifyFournisseur(@RequestBody Fournisseur fournisseur) {
-		return fournisseurService.updateFournisseur(fournisseur);
+	public FournisseurDto modifyFournisseur(@RequestBody FournisseurDto dto) {
+		return DtoMapper.toDto(
+				fournisseurService.updateFournisseur(DtoMapper.toEntity(dto)));
 	}
 
-	// http://localhost:8089/SpringMVC/fournisseur/assignSecteurActiviteToFournisseur/1/5
-		@PutMapping(value = "/assignSecteurActiviteToFournisseur/{idSecteurActivite}/{idFournisseur}")
-		public void assignProduitToStock(@PathVariable("idSecteurActivite") Long idSecteurActivite, @PathVariable("idFournisseur") Long idFournisseur) {
-			fournisseurService.assignSecteurActiviteToFournisseur(idSecteurActivite, idFournisseur);
-		}
-
+	@PutMapping("/assignSecteurActiviteToFournisseur/{idSecteurActivite}/{idFournisseur}")
+	public void assignSecteurActiviteToFournisseur(
+			@PathVariable("idSecteurActivite") Long idSecteurActivite,
+			@PathVariable("idFournisseur") Long idFournisseur) {
+		fournisseurService.assignSecteurActiviteToFournisseur(
+				idSecteurActivite, idFournisseur);
+	}
 }
