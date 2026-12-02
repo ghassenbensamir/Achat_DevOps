@@ -15,7 +15,6 @@ import java.util.List;
 @RestController
 @Api(tags = "Gestion des factures")
 @RequestMapping("/facture")
-@CrossOrigin("*")
 @RequiredArgsConstructor
 public class FactureRestController {
 

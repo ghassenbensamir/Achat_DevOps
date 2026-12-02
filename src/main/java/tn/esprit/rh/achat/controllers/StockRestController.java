@@ -13,7 +13,6 @@ import java.util.List;
 @RestController
 @Api(tags = "Gestion des stocks")
 @RequestMapping("/stock")
-@CrossOrigin("*")
 @RequiredArgsConstructor
 public class StockRestController {
 
