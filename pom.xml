@@ -16,6 +16,14 @@
 	<properties>
 		<java.version>1.8</java.version>
 		<maven-jar-plugin.version>3.1.1</maven-jar-plugin.version>
+
+		<sonar.coverage.exclusions>
+			**/dto/**,
+			**/config/**,
+			**/configuration/**,
+			**/util/**,
+			**/*Application.java
+		</sonar.coverage.exclusions>
 	</properties>
 	<distributionManagement>
 		<repository>
@@ -81,6 +89,38 @@
 						</exclude>
 					</excludes>
 				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>0.8.15</version>
+				<configuration>
+					<excludes>
+						<exclude>**/dto/**</exclude>
+						<exclude>**/dtos/**</exclude>
+						<exclude>**/entity/**</exclude>
+						<exclude>**/entities/**</exclude>
+						<exclude>**/util/**</exclude>
+						<exclude>**/config/**</exclude>
+						<exclude>**/configuration/**</exclude>
+						<exclude>**/*Application.class</exclude>
+					</excludes>
+				</configuration>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>
