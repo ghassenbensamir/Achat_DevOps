@@ -2,14 +2,15 @@ package tn.esprit.rh.achat.controllers;
 
 import io.swagger.annotations.Api;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.rh.achat.entities.Reglement;
+import tn.esprit.rh.achat.dto.ApiDtos.ReglementDto;
+import tn.esprit.rh.achat.dto.DtoMapper;
 import tn.esprit.rh.achat.services.IReglementService;
 
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @Api(tags = "Gestion des reglements")
@@ -17,45 +18,51 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ReglementRestController {
 
+    private final IReglementService reglementService;
 
-    private final  IReglementService reglementService;
-
-
-    // http://localhost:8089/SpringMVC/reglement/add-reglement
     @PostMapping("/add-reglement")
     @ResponseBody
-    public Reglement addReglement(@RequestBody Reglement r) {
-        Reglement reglement = reglementService.addReglement(r);
-        return reglement;
+    public ReglementDto addReglement(@RequestBody ReglementDto dto) {
+        return DtoMapper.toDto(
+                reglementService.addReglement(DtoMapper.toEntity(dto)));
     }
+
     @GetMapping("/retrieve-all-reglements")
     @ResponseBody
-    public List<Reglement> getReglement() {
-        List<Reglement> list = reglementService.retrieveAllReglements();
-        return list;
+    public List<ReglementDto> getReglement() {
+        return reglementService.retrieveAllReglements()
+                .stream()
+                .map(DtoMapper::toDto)
+                .collect(Collectors.toList());
     }
 
-    // http://localhost:8089/SpringMVC/reglement/retrieve-reglement/8
     @GetMapping("/retrieve-reglement/{reglement-id}")
     @ResponseBody
-    public Reglement retrieveReglement(@PathVariable("reglement-id") Long reglementId) {
-        return reglementService.retrieveReglement(reglementId);
+    public ReglementDto retrieveReglement(
+            @PathVariable("reglement-id") Long reglementId) {
+        return DtoMapper.toDto(
+                reglementService.retrieveReglement(reglementId));
     }
 
-    // http://localhost:8089/SpringMVC/reglement/retrieveReglementByFacture/8
     @GetMapping("/retrieveReglementByFacture/{facture-id}")
     @ResponseBody
-    public List<Reglement> retrieveReglementByFacture(@PathVariable("facture-id") Long factureId) {
-        return reglementService.retrieveReglementByFacture(factureId);
+    public List<ReglementDto> retrieveReglementByFacture(
+            @PathVariable("facture-id") Long factureId) {
+        return reglementService.retrieveReglementByFacture(factureId)
+                .stream()
+                .map(DtoMapper::toDto)
+                .collect(Collectors.toList());
     }
 
-    // http://localhost:8089/SpringMVC/reglement/getChiffreAffaireEntreDeuxDate/{startDate}/{endDate}
-    @GetMapping(value = "/getChiffreAffaireEntreDeuxDate/{startDate}/{endDate}")
+    @GetMapping("/getChiffreAffaireEntreDeuxDate/{startDate}/{endDate}")
     public float getChiffreAffaireEntreDeuxDate(
-            @PathVariable(name = "startDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date startDate,
-            @PathVariable(name = "endDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date endDate) {
+            @PathVariable("startDate")
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date startDate,
+            @PathVariable("endDate")
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date endDate) {
         try {
-            return reglementService.getChiffreAffaireEntreDeuxDate(startDate, endDate);
+            return reglementService.getChiffreAffaireEntreDeuxDate(
+                    startDate, endDate);
         } catch (Exception e) {
             return 0;
         }
